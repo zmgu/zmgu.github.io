@@ -1,0 +1,19 @@
+{
+  "tokens": "1.1",
+  "platform": "web",
+  "screens": [
+    {
+      "name": "home",
+      "goal": "방문자가 소개를 읽고 관심 있는 프로젝트를 찾는다.",
+      "target": "http://localhost:5173/",
+      "ready": "h1.about-headline",
+      "evidence": {
+        "hierarchy": "",
+        "states": "",
+        "keyboardZoom": "",
+        "touchDevice": "",
+        "themes": ""
+      }
+    }
+  ]
+}
