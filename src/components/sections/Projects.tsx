@@ -2,6 +2,18 @@ import { useState, useEffect, useRef } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { projects, Feature, skillColorMap } from '../../data/portfolio';
 
+const renderPeriod = (period: string) => {
+  const idx = period.indexOf(' - ');
+  if (idx === -1) return <>{period}</>;
+  return (
+    <>
+      {period.slice(0, idx)} -{' '}
+      <br className="sm:hidden" />
+      {period.slice(idx + 3)}
+    </>
+  );
+};
+
 const renderFeatureDetail = (feat: Feature) => (
   <>
     <div className="feature-detail-title">상세 내용</div>
@@ -36,18 +48,18 @@ export default function Projects() {
               <div key={index} className="reveal" data-delay={index * 100}>
 
                 <div className="project-header">
-                  {project.image && (
-                    <img src={project.image} alt={project.name} className="project-logo" />
-                  )}
-                  <div className="project-info">
+                  <div className="project-header-top">
+                    {project.image && (
+                      <img src={project.image} alt={project.name} className="project-logo" />
+                    )}
                     <div className="project-title-row">
                       <h3 className="project-title">{project.name}</h3>
-                      <span className="period-label">{project.period}</span>
+                      <span className="period-label project-period">{renderPeriod(project.period)}</span>
                     </div>
-                    {project.description && (
-                      <p className="project-description">{project.description}</p>
-                    )}
                   </div>
+                  {project.description && (
+                    <p className="project-description">{project.description}</p>
+                  )}
                 </div>
 
                 {project.stack.length > 0 && (
