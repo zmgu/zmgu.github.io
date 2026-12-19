@@ -12,6 +12,8 @@
 
   .nav-btn {
     @apply relative py-1 text-sm;
+    min-height: 44px;
+    min-width: 44px;
     color: var(--color-text-muted);
     transition: color 0.25s ease;
   }

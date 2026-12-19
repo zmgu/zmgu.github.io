@@ -52,7 +52,7 @@ export const contact = {
 export const skills: SkillCategory[] = [
   { category: '언어',        color: '#4EFFEA', items: ['Java', 'TypeScript'] },
   { category: '프레임워크',  color: '#79B8FF', items: ['SpringBoot', 'eGovFrame', 'React'] },
-  { category: 'ORM / 쿼리', color: '#B392F0', items: ['JPA', 'MyBatis'] },
+  { category: 'ORM / 쿼리', color: '#CCB4FF', items: ['JPA', 'MyBatis'] },
   { category: '데이터베이스', color: '#85E89D', items: ['Oracle', 'MySQL', 'Tibero', 'Redis'] },
   { category: '템플릿',      color: '#FDAAA9', items: ['JSP', 'Thymeleaf'] },
   { category: '인프라',      color: '#FFA657', items: ['Docker'] },
@@ -110,7 +110,7 @@ export const projects: Project[] = [
   {
     name: '한국관광공사 KOTIS',
     period: '2026.05 - 현재',
-    image: '/kotis.jpg',
+    image: './kotis.jpg',
     description: '국내외 관광 안내를 위한 통합 상담 플랫폼이며, 망 분리 환경 기반의 시스템 운영 및 유지보수 담당',
     stack: ['Java', 'SpringBoot', 'eGovFrame', 'Thymeleaf', 'Vue', 'JPA', 'MyBatis', 'Tibero', 'MySQL'],
     features: [
@@ -138,7 +138,7 @@ export const projects: Project[] = [
   {
     name: '외교부 영사안전콜센터',
     period: '2024.01 - 2026.04',
-    image: '/mofa.png',
+    image: './mofa.png',
     description: '재외국민 안전을 위한 긴급 대응 상담 플랫폼이며, 폐쇄망 환경 내 시스템 운영 및 유지보수 담당',
     stack: ['Java', 'SpringBoot', 'eGovFrame', 'JSP', 'Corebase(자사 프레임워크)', 'Oracle'],
     features: [

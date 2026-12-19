@@ -7,7 +7,7 @@
 @import './components/footer.css';
 
 :root {
-  --color-primary: #01BD70;
+  --color-primary: #24D988;
   --color-primary-rgb: 1 189 112;
   --color-border: #4A4A4A;
   --color-bg-page: #373737;
@@ -16,8 +16,8 @@
   --color-bg-btn: #424242;
   --color-text: #FFFFFF;
   --color-text-medium: #C8C8C8;
-  --color-text-muted: #909090;
-  --color-text-subtle: #707070;
+  --color-text-muted: #BCBCBC;
+  --color-text-subtle: #B5B5B5;
   --color-white: #ffffff;
 }
 
@@ -37,4 +37,16 @@
   background-color: var(--color-bg-page);
   color: var(--color-text);
   font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal.is-visible { opacity: 1; transform: none; transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-detail-panel { animation: none; }
+}
+
+@media (pointer: coarse) {
+  .about-card-link, .feature-item { min-height: 44px; }
 }

@@ -46,6 +46,13 @@
     .project-title { font-size: 1.5rem; }
   }
 
+  @media (max-width: 399px) {
+    .project-title-row { flex-direction: column; gap: 0.25rem; min-width: 0; }
+    .project-title { overflow-wrap: anywhere; }
+    .project-period br { display: none; }
+    .project-header-top { gap: 0.75rem; }
+  }
+
   .project-period {
     flex-shrink: 0;
     text-align: right;

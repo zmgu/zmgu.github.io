@@ -1,44 +1,70 @@
-name: Deploy to GitHub Pages
+name: Deploy portfolio
 
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: portfolio-production
+  cancel-in-progress: false
 
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
-          version: latest
-
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-
-      - run: pnpm install
-
+      - run: pnpm install --frozen-lockfile
       - run: pnpm build
-
+      - name: Publish static files to the restricted portfolio directory
+        env:
+          HOST: ${{ secrets.PORTFOLIO_HOST }}
+          KEY: ${{ secrets.PORTFOLIO_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          keys=$(mktemp -d)
+          trap 'rm -f "$keys/key" "$keys/hosts"; rmdir "$keys"' EXIT
+          printf '%s\n' "$KEY" > "$keys/key"
+          printf '%s %s\n' "$HOST" 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDErNhmj6qKS0nK2/0/gEoHyz+d1i5bFC2JlrKdO+Uey' > "$keys/hosts"
+          test -s dist/index.html
+          rsync -rpt --chmod=D755,F644 --delay-updates --delete-delay \
+            -e "ssh -i $keys/key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$keys/hosts" \
+            dist/ "portfolio-deploy@$HOST:./"
+      - name: Verify public portfolio before redirecting Pages
+        run: |
+          asset=$(grep -oE 'assets/index-[a-zA-Z0-9_-]+\.js' dist/index.html | head -1)
+          test -n "$asset"
+          curl -fsSL --retry 3 "https://zmgu.dev/portfolio/?v=$GITHUB_SHA" | grep -F "$asset"
+          curl -fsS --retry 3 "https://zmgu.dev/portfolio/$asset" -o /dev/null
+      - name: Prepare legacy entry point
+        run: |
+          mkdir redirect
+          cp deploy/redirect.html redirect/index.html
+          cp deploy/redirect.html redirect/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: redirect
 
-  deploy:
-    needs: build
+  redirect:
+    needs: publish
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

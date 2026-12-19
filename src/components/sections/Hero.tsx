@@ -43,7 +43,7 @@ export default function Hero() {
           {/* 오른쪽: 프로필 카드 */}
           <div className="about-card">
             <div className="profile-ring">
-              <img src="/profile.png" alt="프로필 사진" className="profile-img" />
+              <img src="./profile.png" alt="프로필 사진" className="profile-img" />
             </div>
             <p className="about-card-name">{profile.name}</p>
             <p className="about-card-title">{profile.title}</p>
