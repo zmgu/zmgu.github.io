@@ -45,8 +45,8 @@ jobs:
         run: |
           asset=$(grep -oE 'assets/index-[a-zA-Z0-9_-]+\.js' dist/index.html | head -1)
           test -n "$asset"
-          curl -fsSL --retry 3 "https://zmgu.dev/portfolio/?v=$GITHUB_SHA" | grep -F "$asset"
-          curl -fsS --retry 3 "https://zmgu.dev/portfolio/$asset" -o /dev/null
+          curl -fsSL --retry 3 "https://portfolio.zmgu.dev/?v=$GITHUB_SHA" | grep -F "$asset"
+          curl -fsS --retry 3 "https://portfolio.zmgu.dev/$asset" -o /dev/null
       - name: Prepare legacy entry point
         run: |
           mkdir redirect
