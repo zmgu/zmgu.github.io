@@ -41,12 +41,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .reveal, .reveal.is-visible { opacity: 1; transform: none; transition: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .feature-detail-panel { animation: none; }
+  .feature-detail-panel { animation: none; transition: none; }
+  .feature-item, .project-bullet { transition: none; }
 }
 
 @media (pointer: coarse) {
-  .about-card-link, .feature-item { min-height: 44px; }
+  .about-card-link, .career-project-tag, .feature-item { min-height: 44px; }
+  .career-project-tag { display: inline-flex; align-items: center; }
 }

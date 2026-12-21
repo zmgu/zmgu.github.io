@@ -116,7 +116,7 @@ export default function Hero() {
                     </div>
                     {index < career.length - 1 && <div className="career-line" />}
                   </div>
-                  <div className="flex-1 pb-2">
+                  <div className="min-w-0 flex-1 pb-2">
                     <div className="career-item">
                       <div className="flex items-baseline gap-2">
                         <span className="career-company">{job.company}</span>
@@ -126,8 +126,11 @@ export default function Hero() {
                       {job.role && <span className="career-role">{job.role}</span>}
                       {job.projects && (
                         <div className="career-projects">
-                          {job.projects.map((p) => (
-                            <span key={p} className="career-project-tag">{p}</span>
+                          {job.projects.map((project) => (
+                            <a key={project.id} href={`#${project.id}`} className="career-project-tag">
+                              {project.organization} {project.name}
+                              <span className="sr-only"> {project.period}</span>
+                            </a>
                           ))}
                         </div>
                       )}

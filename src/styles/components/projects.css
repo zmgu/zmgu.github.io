@@ -7,27 +7,6 @@
     padding-left: 1.25rem;
   }
 
-  .project-header-top {
-    @apply flex items-start;
-    gap: 1.25rem;
-  }
-
-  .project-logo {
-    @apply rounded-lg object-contain shrink-0;
-    width: 4rem;
-    height: 4rem;
-    background-color: var(--color-white);
-    padding: 0.375rem;
-  }
-
-  @media (min-width: 640px) {
-    .project-logo {
-      width: 4.75rem;
-      height: 4.75rem;
-      padding: 0.5rem;
-    }
-  }
-
   .project-title-row {
     @apply flex items-start flex-1;
     gap: 0.75rem;
@@ -50,7 +29,6 @@
     .project-title-row { flex-direction: column; gap: 0.25rem; min-width: 0; }
     .project-title { overflow-wrap: anywhere; }
     .project-period br { display: none; }
-    .project-header-top { gap: 0.75rem; }
   }
 
   .project-period {
@@ -58,37 +36,36 @@
     text-align: right;
   }
 
-  @media (min-width: 640px) {
-    .project-description {
-      padding-left: calc(4.75rem + 1.25rem);
-    }
+  .project:focus {
+    outline: none;
+  }
+
+  .project:focus-visible .project-title,
+  .feature-item:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
   }
 
   .feature-panel {
-    display: flex;
-    flex-direction: column;
+    padding-right: 1rem;
+  }
+
+  .feature-heading ~ .feature-heading {
+    margin-top: 0.75rem;
   }
 
   @media (min-width: 640px) {
     .feature-panel {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: 1.5rem;
-    }
-  }
-
-  .feature-list {
-    @apply space-y-3;
-    padding-left: 0;
-    padding-right: 1rem;
-  }
-
-  @media (min-width: 640px) {
-    .feature-list {
-      width: 50%;
-      flex-shrink: 0;
-      padding-left: 0;
+      display: grid;
+      grid-template-columns: 50% minmax(0, 1fr);
+      grid-template-rows: repeat(var(--outcome-count), max-content) 1fr;
+      column-gap: 1.5rem;
+      align-items: start;
       padding-right: 0;
+    }
+
+    .feature-heading {
+      grid-column: 1;
     }
   }
 
@@ -96,13 +73,16 @@
     @apply flex items-center gap-2 w-full text-left rounded;
     padding: 0.35rem 0.5rem;
     border-left: 2px solid transparent;
-    cursor: pointer;
     box-shadow: 3px 3px 8px rgb(0 0 0 / 0.15);
     transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
                 border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
 
-  .feature-item:hover {
+  button.feature-item {
+    cursor: pointer;
+  }
+
+  button.feature-item:hover {
     background-color: rgb(var(--color-primary-rgb) / 0.06);
   }
 
@@ -117,41 +97,42 @@
     color: var(--color-primary);
   }
 
-  /* grid-template-rows: 0fr → 1fr trick for smooth height animation without fixed max-height */
-  .feature-detail-inline {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-                margin-top 0.35s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .feature-detail-inline--open {
-    grid-template-rows: 1fr;
-    margin-top: 0.375rem;
-  }
-
-  .feature-detail-inline-inner {
-    overflow: hidden;
-  }
-
-  .feature-detail-inline-content {
-    padding: 0.75rem;
-    margin-bottom: 0.25rem;
-    background-color: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-left: 2px solid rgb(var(--color-primary-rgb) / 0.5);
-    border-radius: 0.375rem;
-    box-shadow: 3px 3px 8px rgb(0 0 0 / 0.15);
-  }
-
-  @media (min-width: 640px) {
-    .feature-detail-inline {
-      display: none;
-    }
+  .feature-item:not(.feature-item--active) .feature-chevron {
+    visibility: hidden;
   }
 
   .feature-detail-panel {
-    display: none;
+    min-width: 0;
+    scroll-margin-bottom: 1rem;
+  }
+
+  @media (width < 640px) {
+    .feature-detail-panel {
+      display: grid;
+      grid-template-rows: 0fr;
+      scroll-margin-top: 5rem;
+      transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+                  margin-top 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .feature-detail-panel[aria-hidden="false"] {
+      grid-template-rows: 1fr;
+      margin-top: 0.375rem;
+    }
+
+    .feature-detail-inner {
+      overflow: hidden;
+    }
+
+    .feature-detail-content {
+      padding: 0.75rem;
+      margin-bottom: 0.25rem;
+      background-color: var(--color-bg-card);
+      border: 1px solid var(--color-border);
+      border-left: 2px solid rgb(var(--color-primary-rgb) / 0.5);
+      border-radius: 0.375rem;
+      box-shadow: 3px 3px 8px rgb(0 0 0 / 0.15);
+    }
   }
 
   @keyframes featurePanelIn {
@@ -161,14 +142,21 @@
 
   @media (min-width: 640px) {
     .feature-detail-panel {
-      display: block;
-      flex: 1;
+      /* 가장 긴 설명에 맞춰 높이를 확보해 선택을 바꿀 때 아래 프로젝트가 움직이지 않게 한다. */
+      grid-area: 1 / 2 / -1 / 3;
       background-color: var(--color-bg-card);
       border: 1px solid var(--color-border);
       border-left: 2px solid var(--color-primary);
       border-radius: 0.5rem;
       padding: 1rem 1.5rem;
       box-shadow: 3px 3px 8px rgb(0 0 0 / 0.15);
+    }
+
+    .feature-detail-panel[aria-hidden="true"] {
+      visibility: hidden;
+    }
+
+    .feature-detail-panel[aria-hidden="false"] {
       animation: featurePanelIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
     }
   }

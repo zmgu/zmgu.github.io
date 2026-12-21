@@ -6,7 +6,12 @@ import Footer from './components/Footer';
 import { navigation } from './data/portfolio';
 
 export default function App() {
-  const [activeSection, setActiveSection] = useState(navigation[0].label);
+  const [activeSection, setActiveSection] = useState<(typeof navigation)[number]['label']>(navigation[0].label);
+
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+  }, []);
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
@@ -46,13 +51,9 @@ export default function App() {
     return () => revealObserver.disconnect();
   }, []);
 
-  const handleScrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
     <div className="app-root">
-      <Header activeSection={activeSection} onScrollTo={handleScrollTo} />
+      <Header activeSection={activeSection} />
       <Hero />
       <Projects />
       <Footer />

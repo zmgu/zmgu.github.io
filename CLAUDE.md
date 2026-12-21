@@ -32,7 +32,7 @@ src/
 │   └── sections/
 │       ├── Hero.tsx                # About 섹션 (소개+카드 / 기술스택 / 경력·자격증·교육)
 │       ├── Experience.tsx          # 미사용 (App.tsx에서 제거됨, 파일만 존재)
-│       └── Projects.tsx            # 프로젝트 목록 (feature 클릭 인터랙션)
+│       └── Projects.tsx            # 기관·서비스별 개요, 역할, 기술 스택, 주요 성과
 └── styles/
     ├── index.css                   # CSS 변수 정의, 전역 설정, 컴포넌트 CSS import
     └── components/
@@ -44,8 +44,6 @@ src/
 
 public/
 ├── profile.png                     # 프로필 사진
-├── kotis.jpg                       # 한국관광공사 로고
-├── mofa.png                        # 외교부 로고
 └── favicon-*.png
 
 index.html                          # Pretendard CDN 로드, 파비콘 설정
@@ -63,11 +61,11 @@ contact      // email, github, blog
 skills       // SkillCategory[] → { category, color, items: string[] }
 stats        // { value, label }[] — 프로필 카드 통계 (현재 경력만)
 certifications // string[]
-career       // Career[] → { period, company, rank?, role?, projects?: string[] }
+career       // Career[] → { period, company, rank?, role?, projects?: Project[] }
 education    // Education[] → { period, name, organizer?, content: string[] }
 navigation   // [{ id, label }] — 현재 About / Projects 2개
-projects     // Project[] → { name, period, image, description, stack, features }
-             //   Feature → { title, detail: string[] }
+projects     // Project[] → { id, organization, name, period, overview, role, scope, stack, outcomes? }
+             //   outcomes → { title, result?, description }[]
 ```
 
 ---
@@ -99,7 +97,7 @@ projects     // Project[] → { name, period, image, description, stack, feature
 ```css
 .app-root          /* min-h-screen, bg, font-family */
 .hero-section      /* pt-20 sm:pt-28, pb-16 sm:pb-24, border-b (그라데이션 없음) */
-.portfolio-section /* pt-3 pb-6 / sm: pt-5 pb-8, border-b (Projects 사용) */
+.portfolio-section /* mt-12 pb-16 / sm:mt-20 sm:pb-20, border-b (Projects 사용) */
 .reveal / .is-visible  /* 스크롤 진입 시 fade+slide 애니메이션 */
 max-w-6xl mx-auto px-4 sm:px-6   /* 모든 섹션 내부 컨테이너 */
 ```
@@ -173,24 +171,10 @@ max-w-6xl mx-auto px-4 sm:px-6   /* 모든 섹션 내부 컨테이너 */
 
 ### Projects 섹션 (`projects.css`)
 
-```css
-.project-header       /* flex items-center gap-5, border-left 3px primary, pl-1.25rem */
-.project-logo         /* 4rem sm:4.75rem, rounded-lg, bg-white */
-.project-title        /* font-semibold, 1.375rem sm:1.5rem */
-.project-description  /* 1rem, line-height 1.7, color-text-medium */
-.project-tech-badge   /* text-xs, font-mono, border, bg-card (skillColorMap으로 색상 적용) */
-
-/* Feature 인터랙션 */
-.feature-panel        /* 모바일: flex-col / sm: flex-row */
-.feature-list         /* sm: width 50%, space-y-3, 항목별 box-shadow */
-.feature-item / .feature-item--active  /* 활성 시 chevron 아이콘 표시 */
-.feature-chevron      /* 선택된 항목에만 primary 색상으로 표시 */
-.project-bullet       /* 비선택: color-text-subtle(gray), 선택: primary(0.25s transition) */
-.feature-detail-inline / --open  /* 모바일 아코디언 */
-.feature-detail-panel            /* sm: 우측 고정 패널, featurePanelIn 애니메이션, box-shadow */
-.feature-detail-title /* 0.75rem, color-text-muted (캡션 수준), border-bottom color-border */
-.feature-detail-body  /* 0.875rem, line-height 1.85, color-text */
-```
+- 경력의 작은 태그 링크에는 기관명과 서비스명을 표시한다. 참여 기간은 링크의 접근성 이름과 `.project-period`에 포함한다.
+- `.project`에는 외곽선이나 카드 배경을 적용하지 않는다. 왼쪽에 초록색 세로선이 있는 `.project-header`에 흰색 제목과 초록색 기간을 배치한다. 회색 `.project-description`에 개요와 직무(`role`), 담당 영역(`scope`)을 표시하고 아래에 기술 배지를 둔다.
+- `ProjectOutcomes`는 성과가 있는 프로젝트에만 표시한다. 640px 이상에서는 왼쪽 목록에서 선택한 성과의 ‘상세 내용’을 오른쪽에 표시한다. 좁은 화면에서는 선택한 항목 바로 아래에 설명을 표시한다.
+- 첫 항목을 기본으로 프로젝트마다 선택을 유지한다. 한 건이면 별도 버튼 없이 바로 표시한다. 넓은 화면에서는 상세 패널에 같은 그리드 영역을 할당해 항목을 전환해도 다음 프로젝트의 위치가 유지된다.
 
 ### Footer (`footer.css`)
 
@@ -211,15 +195,13 @@ max-w-6xl mx-auto px-4 sm:px-6   /* 모든 섹션 내부 컨테이너 */
 ### 이메일 복사 (`Hero.tsx`)
 버튼 클릭 → fade-out(150ms) → 클립보드 복사 → "복사 완료" 표시 → 2초 후 fade-out → 원래 이메일로 복귀.
 
-### Feature 인터랙션 (`Projects.tsx`)
-`selected: Record<프로젝트인덱스, 피처인덱스>` 상태로 관리.
-- 모바일: `.feature-detail-inline` 아코디언 (grid-template-rows 트릭)
-- 데스크탑(sm:): `.feature-detail-panel` 우측 고정 패널 + featurePanelIn 애니메이션
-- 선택된 항목에 `ChevronRight` 아이콘 표시
-- `minHeights` + `panelRefs`: feature-panel 높이 고정 (항목 전환 시 레이아웃 shift 방지)
+### 프로젝트 링크
+
+경력의 프로젝트 링크와 `Projects.tsx`의 각 article은 같은 프로젝트 id를 쓴다. 상단 메뉴와 개별 프로젝트 모두 해시 링크로 이동한다.
 
 ### 기술 스택 색상 (`portfolio.ts`)
-`skillColorMap`: skills 데이터 + 미등록 기술(Thymeleaf, Vue, Tibero, Corebase) 포함. Projects.tsx에서 뱃지 인라인 스타일에 활용.
+
+`skillColorMap`은 skills에서 색상을 가져오며 프로젝트 배지에서 MyBatis와 JPA는 보라색, Vue는 파란색을 사용한다. 등록되지 않은 기술은 기본 배지 색상을 사용한다.
 
 ---
 
@@ -278,11 +260,10 @@ max-w-6xl mx-auto px-4 sm:px-6   /* 모든 섹션 내부 컨테이너 */
 
 ---
 
-### P7. 프로젝트 목록/상세 타이틀 처리
+### P7. 프로젝트 목록과 상세 타이틀 처리
 
 **문제:** feature 항목 타이틀과 우측 상세 패널의 타이틀이 시각적으로 애매한 상태.
 
-**방향 (미결정):**
-- 상세 패널 타이틀 제거 또는 별도 강조 방식 재검토
+왼쪽 ‘주요 성과’와 오른쪽 ‘상세 내용’의 제목을 같은 높이에 맞춘다. 선택한 성과에는 왼쪽 강조선과 배경, 화살표를 표시한다.
 
 **영향 파일:** `Projects.tsx`, `projects.css`

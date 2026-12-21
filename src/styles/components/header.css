@@ -1,4 +1,13 @@
 @layer components {
+  html {
+    /* Keep anchors and keyboard focus below the fixed navigation. */
+    scroll-padding-top: 6.25rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+  }
+
   .header {
     @apply fixed top-0 left-0 right-0 z-50 backdrop-blur-sm border-b;
     background-color: rgb(var(--color-bg-page-rgb) / 0.92);
@@ -11,7 +20,7 @@
   }
 
   .nav-btn {
-    @apply relative py-1 text-sm;
+    @apply relative inline-flex items-center py-1 text-sm;
     min-height: 44px;
     min-width: 44px;
     color: var(--color-text-muted);
